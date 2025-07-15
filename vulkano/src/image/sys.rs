@@ -1408,7 +1408,7 @@ impl RawImage {
         // VUID-vkGetImageSubresourceLayout-format-04464
         // VUID-vkGetImageSubresourceLayout-format-01581
         // VUID-vkGetImageSubresourceLayout-format-01582
-        if !format_aspects.contains(aspect.into()) {
+        else if !format_aspects.contains(aspect.into()) {
             return Err(Box::new(ValidationError {
                 context: "array_layer".into(),
                 problem: "is greater than the number of array layers in the image".into(),
@@ -3046,17 +3046,16 @@ impl ImageCreateInfo {
             view_formats_vk,
         } = fields1_vk;
 
-        let drm_format_modifier_explicit_vk = (!plane_layouts_vk.is_empty()).then(|| {
+        let drm_format_modifier_explicit_vk = (self.drm_format_modifiers.len() == 1).then(|| {
             ash::vk::ImageDrmFormatModifierExplicitCreateInfoEXT::default()
                 .drm_format_modifier(self.drm_format_modifiers[0])
                 .plane_layouts(plane_layouts_vk)
         });
 
-        let drm_format_modifier_list_vk = (!self.drm_format_modifier_plane_layouts.is_empty())
-            .then(|| {
-                ash::vk::ImageDrmFormatModifierListCreateInfoEXT::default()
-                    .drm_format_modifiers(&self.drm_format_modifiers)
-            });
+        let drm_format_modifier_list_vk = (!self.drm_format_modifiers.len() > 1).then(|| {
+            ash::vk::ImageDrmFormatModifierListCreateInfoEXT::default()
+                .drm_format_modifiers(&self.drm_format_modifiers)
+        });
 
         let external_memory_vk = (!self.external_memory_handle_types.is_empty()).then(|| {
             ash::vk::ExternalMemoryImageCreateInfo::default()
